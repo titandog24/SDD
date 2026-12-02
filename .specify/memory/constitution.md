@@ -1,6 +1,6 @@
 <!--
 Sync Impact Report
-- Version change: template-unset -> 1.0.0
+- Version change: 1.0.0 -> 1.0.1
 - Modified principles:
 	- Principle slot 1 -> I. Solucion Fullstack Unica
 	- Principle slot 2 -> II. Spec-Driven Development No Negociable
@@ -20,6 +20,8 @@ Sync Impact Report
 - Runtime guidance reviewed:
 	- ✅ reviewed without changes: .github/agents/speckit.constitution.agent.md
 	- ✅ reviewed without changes: .specify/extensions/agent-context/README.md
+- Clarifications:
+	- La lista de verificación de requisitos es auxiliar y no cuenta como artefacto canónico de una iniciativa.
 - Follow-up TODOs:
 	- Ninguno
 -->
@@ -112,11 +114,19 @@ La carpeta .specify se reserva para infraestructura operativa de spec-kit.
 
 ## Método de Trabajo
 
-Cada iniciativa DEBE contener exactamente tres archivos:
+Cada iniciativa DEBE tener exactamente tres artefactos canónicos:
 
 - spec.md
 - plan.md
 - tasks.md
+
+Las listas de verificación auxiliares generadas durante el flujo, como `checklists/requirements.md`, no son artefactos canónicos y no cuentan para este total.
+
+La creación de los artefactos DEBE respetar las fases del flujo:
+
+1. `speckit.specify` crea `spec.md` y puede crear la lista de verificación auxiliar de requisitos.
+2. `speckit.plan` crea `plan.md`.
+3. `speckit.tasks` crea `tasks.md`.
 
 Antes de implementar:
 
@@ -235,4 +245,4 @@ La única resolución legítima es la decisión humana documentada vía enmienda
 
 
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-04 | **Last Amended**: 2026-07-04
+**Version**: 1.0.1 | **Ratified**: 2026-07-04 | **Last Amended**: 2026-12-01
