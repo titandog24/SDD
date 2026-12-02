@@ -14,6 +14,14 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Control previo del estado
+
+Antes de ejecutar hooks o modificar archivos, resuelve `FEATURE_SPEC` con
+`.specify/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly` y exige que exista una
+spec con exactamente un campo `**Estado**` o `**Status**` cuyo valor sea `Borrador`. Si no se
+cumple, detente e informa la causa sin ejecutar hooks ni modificar la spec. Repite el control
+después de los hooks y antes de integrar aclaraciones.
+
 ## Pre-Execution Checks
 
 **Check for extension hooks (before clarification)**:
@@ -57,7 +65,8 @@ Note: This clarification workflow is expected to run (and be completed) BEFORE i
 
 Execution steps:
 
-1. Run `.specify/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly` from repo root **once** (combined `--json --paths-only` mode / `-Json -PathsOnly`). Parse minimal JSON payload fields:
+1. Reutiliza el resultado del control previo, que ejecutó
+   `.specify/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly` una sola vez. Extrae:
    - `FEATURE_DIR`
    - `FEATURE_SPEC`
    - (Optionally capture `IMPL_PLAN`, `TASKS` for future chained flows.)
@@ -67,6 +76,10 @@ Execution steps:
 2. **IF EXISTS**: Load `.specify/memory/constitution.md` for project principles and governance constraints.
 
 3. Load the current spec file. Perform a structured ambiguity & coverage scan using this taxonomy. For each category, mark status: Clear / Partial / Missing. Produce an internal coverage map used for prioritization (do not output raw map unless no questions will be asked).
+
+   Antes de modificar la spec, exige exactamente un campo `**Estado**` o `**Status**` con
+   valor `Borrador`. Si falta, está duplicado, tiene otro valor o no es inequívoco, detente e
+   informa la causa; no modifiques una spec aprobada ni cambies su estado para eludir la regla.
 
    Functional Scope & Behavior:
    - Core user goals & success criteria
@@ -167,7 +180,8 @@ Execution steps:
        - User signals completion ("done", "good", "no more"), OR
        - You reach 5 asked questions.
     - Never reveal future queued questions in advance.
-    - If no valid questions exist at start, immediately report no critical ambiguities.
+    - Si no hay preguntas válidas, informa que no hay ambigüedades críticas y continúa con la
+      revisión y la aprobación obligatorias; no omitas esos controles.
 
 6. Integration after EACH accepted answer (incremental update approach):
     - Maintain in-memory representation of the spec (loaded once at start) plus the raw file contents.
@@ -218,12 +232,14 @@ Execution steps:
 
 Behavior rules:
 
-- If no meaningful ambiguities found (or all potential questions would be low-impact), respond: "No critical ambiguities detected worth formal clarification." and suggest proceeding.
+- Si no se encuentran ambigüedades relevantes, informa el resultado y continúa con la revisión y
+  aprobación obligatorias antes de sugerir planificación.
 - If spec file missing, instruct user to run `/speckit.specify` first (do not create a new spec here).
 - Never exceed 5 total asked questions (clarification retries for a single question do not count as new questions).
 - Avoid speculative tech stack questions unless the absence blocks functional clarity.
 - Respect user early termination signals ("stop", "done", "proceed").
-- If no questions asked due to full coverage, output a compact coverage summary (all categories Clear) then suggest advancing.
+- Si no se hacen preguntas por cobertura completa, presenta un resumen breve y ejecuta la
+  aprobación obligatoria antes de recomendar el avance.
 - If quota reached with unresolved high-impact categories remaining, explicitly flag them under Deferred with rationale.
 
 Context for prioritization: $ARGUMENTS
@@ -233,9 +249,9 @@ Context for prioritization: $ARGUMENTS
 **You MUST complete this section before reporting completion to the user.**
 
 Check if `.specify/extensions.yml` exists in the project root.
-- If it does not exist, or no hooks are registered under `hooks.after_clarify`, skip to the Completion Report.
+- Si no existe o no hay hooks en `hooks.after_clarify`, continúa con la aprobación de la revisión.
 - If it exists, read it and look for entries under the `hooks.after_clarify` key.
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue to the Completion Report.
+- Si el YAML no se puede analizar o no es válido, omite los hooks y continúa con la aprobación de la revisión.
 - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
 - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
   - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
@@ -262,6 +278,14 @@ Check if `.specify/extensions.yml` exists in the project root.
     To execute: `/{command}`
     ```
 
+## Aprobación de la revisión de la spec
+
+Después de los hooks, ejecuta el procedimiento completo de **Aprobación de la revisión de la
+spec** de `.github/agents/speckit.specify.agent.md` sobre `FEATURE_SPEC` y su lista de calidad.
+Solo ese procedimiento puede efectuar automáticamente la transición `Borrador` → `Aprobada`;
+una lista ausente o incompleta, aclaraciones pendientes o falta de aprobación explícita bloquean
+la transición y se informan al humano. No recomiendes planificación mientras siga en `Borrador`.
+
 ## Completion Report
 
 Report completion (after questioning loop ends or early termination):
@@ -272,6 +296,7 @@ Report completion (after questioning loop ends or early termination):
 - Coverage summary table listing each taxonomy category with Status: Resolved (was Partial/Missing and addressed), Deferred (exceeds question quota or better suited for planning), Clear (already sufficient), Outstanding (still Partial/Missing but low impact).
 - If any Outstanding or Deferred remain, recommend whether to proceed to `/speckit.plan` or run `/speckit.clarify` again later post-plan.
 - Suggested next command.
+- Estado, transición o causa del bloqueo y referencia al registro de estado.
 
 ## Done When
 

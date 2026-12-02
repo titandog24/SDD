@@ -1,29 +1,17 @@
 <!--
-Sync Impact Report
-- Version change: 1.0.0 -> 1.0.1
-- Modified principles:
-	- Principle slot 1 -> I. Solucion Fullstack Unica
-	- Principle slot 2 -> II. Spec-Driven Development No Negociable
-	- Principle slot 3 -> III. Arquitectura Canonica de Backend y Frontend
-	- Principle slot 4 -> IV. Persistencia Evolutiva y Contratos Estables
-	- Principle slot 5 -> V. Calidad, Trazabilidad y Disciplina de Entrega
-- Added sections:
-	- Restricciones Operativas
-	- Flujo de Trabajo y Validaciones
-- Removed sections:
-	- Ninguna
-- Templates requiring updates:
-	- ✅ reviewed without changes: .specify/templates/plan-template.md
-	- ✅ reviewed without changes: .specify/templates/spec-template.md
-	- ✅ reviewed without changes: .specify/templates/tasks-template.md
-	- ⚠ pending manual review: .specify/templates/commands/*.md (directory not present)
-- Runtime guidance reviewed:
-	- ✅ reviewed without changes: .github/agents/speckit.constitution.agent.md
-	- ✅ reviewed without changes: .specify/extensions/agent-context/README.md
-- Clarifications:
-	- La lista de verificación de requisitos es auxiliar y no cuenta como artefacto canónico de una iniciativa.
-- Follow-up TODOs:
-	- Ninguno
+Informe de impacto de sincronización
+- Cambio de versión: 1.0.1 → 1.1.0 (MINOR: nueva sección de gobierno operativo).
+- Principios modificados: ninguno.
+- Secciones añadidas: Ciclo de estado de specs.
+- Secciones eliminadas: ninguna.
+- Plantillas: ✅ actualizada `.specify/templates/spec-template.md`;
+ ✅ revisadas sin cambios `.specify/templates/plan-template.md` y
+ `.specify/templates/tasks-template.md`;
+ ✅ sin archivos que revisar en `.specify/templates/commands/` (directorio inexistente).
+- Instrucciones actualizadas: `.github/agents/speckit.specify.agent.md`,
+ `.github/agents/speckit.clarify.agent.md`, `.github/agents/speckit.plan.agent.md` y
+ `.github/agents/speckit.implement.agent.md`; `.github/copilot-instructions.md`.
+- Elementos diferidos: ninguno.
 -->
 
 # Constitución del Proyecto Realtor
@@ -148,6 +136,30 @@ Reglas de secuencia obligatorias:
 
 ---
 
+## Ciclo de estado de specs
+
+Cada `spec.md` DEBE tener un único estado canónico: `Borrador`, `Aprobada`,
+`En implementación` o `Implementada`. Al crear una spec su estado DEBE ser `Borrador`.
+Solo se permiten, en este orden, las transiciones:
+
+1. `Borrador` → `Aprobada`: tras la revisión satisfactoria de la spec y la aprobación
+   explícita del humano.
+2. `Aprobada` → `En implementación`: al iniciar la implementación.
+3. `En implementación` → `Implementada`: al finalizar, únicamente si todas las tareas de
+   `tasks.md` están completas y `quickstart.md` contiene evidencia explícita de validación.
+
+Los flujos DEBEN efectuar automáticamente cada transición y registrar en `spec.md` su fecha,
+origen, destino y motivo o evidencia. No se permite saltar estados, inferir la aprobación humana
+ni editar una spec aprobada mediante los flujos de especificación o clarificación; ante una
+modificación necesaria, el agente DEBE detenerse y solicitar una decisión humana.
+
+Si durante la implementación faltan tareas completas o evidencia de validación, el estado DEBE
+permanecer `En implementación` y el agente DEBE informar la causa concreta del bloqueo. Un estado
+ausente, duplicado, desconocido o sin la trazabilidad requerida bloquea la transición: el agente
+DEBE detenerse e informar el problema sin inventar ni corregir silenciosamente el estado.
+
+---
+
 ## Modo Interactivo de Preguntas
 
 Los comandos speckit.specify y speckit.clarify operan en modo interactivo obligatorio: presentan sus preguntas de una en una y esperan respuesta antes de continuar.
@@ -245,4 +257,4 @@ La única resolución legítima es la decisión humana documentada vía enmienda
 
 
 
-**Version**: 1.0.1 | **Ratified**: 2026-07-04 | **Last Amended**: 2026-12-01
+**Versión**: 1.1.0 | **Ratificación**: 2026-07-04 | **Última enmienda**: 2026-12-01

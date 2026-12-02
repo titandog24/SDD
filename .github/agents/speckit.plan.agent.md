@@ -18,6 +18,18 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Control previo de aprobación
+
+Antes de ejecutar hooks, `setup-plan.ps1` o escribir artefactos, resuelve `FEATURE_SPEC` con
+`.specify/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly` y lee la spec. Exige
+exactamente un campo `**Estado**` o `**Status**` con un valor canónico posterior a `Borrador`
+y un registro de la transición `Borrador` → `Aprobada` que documente revisión satisfactoria
+y aprobación humana explícita. Para estados posteriores, exige también el registro de cada
+transición anterior correspondiente. Si falta o es ambiguo el estado o la evidencia, detente e
+informa la causa; no aceptes una lista de calidad o una instrucción de continuar como sustituto
+de la aprobación. No modifiques la spec ni completes su registro por inferencia. Repite este
+control después de los hooks y antes de crear el plan.
+
 ## Pre-Execution Checks
 
 **Check for extension hooks (before planning)**:

@@ -4,7 +4,12 @@
 
 **Created**: [DATE]
 
-**Status**: Draft
+**Estado**: Borrador
+
+## Registro de estado
+
+| Fecha | Estado anterior | Estado nuevo | Motivo o evidencia |
+|---|---|---|---|
 
 **Input**: User description: "$ARGUMENTS"
 

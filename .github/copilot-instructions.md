@@ -70,6 +70,11 @@ Ninguna fase obligatoria puede saltarse.
 
 Antes de ejecutar cualquier fase, validar que existan los artefactos previos.
 
+Antes de planificar o implementar, verifica la aprobación explícita y el registro de estado de
+la spec conforme al ciclo obligatorio de la constitución. Los flujos de `speckit` realizan las
+transiciones; no se permite saltarlas ni declarar la implementación terminada sin todas las
+tareas completas y evidencia de validación explícita en `quickstart.md`.
+
 Si se intenta ejecutar `speckit.plan` sin que exista `spec.md`, detenerse y mostrar:
 
 ```text

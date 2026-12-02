@@ -92,9 +92,14 @@ Given that feature description, do this:
       - If `branch_numbering` was used (and `feature_numbering` was absent), emit a one-line warning: "⚠️ `branch_numbering` in init-options.json is deprecated. Rename to `feature_numbering`."
 
    **Create the directory and spec file**:
+   - Antes de copiar o escribir, si `SPECIFY_FEATURE_DIRECTORY/spec.md` ya existe, lee su estado. Si no es un
+     `Borrador` inequívoco, detente e informa la causa; no sobrescribas una spec existente
+     aprobada ni inventes o repares su estado.
    - `mkdir -p SPECIFY_FEATURE_DIRECTORY`
    - Resolve the active `spec-template` through the Spec Kit preset/template resolution stack (equivalent to `specify preset resolve spec-template`)
-   - Copy the resolved `spec-template` file to `SPECIFY_FEATURE_DIRECTORY/spec.md` as the starting point
+   - Solo si la spec no existe, copia la plantilla resuelta a
+     `SPECIFY_FEATURE_DIRECTORY/spec.md`; si ya existe y es `Borrador`, conserva su contenido
+     como punto de partida y no la sobrescribas con la plantilla.
    - Set `SPEC_FILE` to `SPECIFY_FEATURE_DIRECTORY/spec.md`
    - Persist the resolved path to `.specify/feature.json`:
      ```json
@@ -137,9 +142,13 @@ Given that feature description, do this:
        Include both quantitative metrics (time, performance, volume) and qualitative measures (user satisfaction, task completion)
        Each criterion must be verifiable without implementation details
     7. Identify Key Entities (if data involved)
-    8. Return: SUCCESS (spec ready for planning)
+    8. Devuelve el borrador listo para la revisión de calidad, no para planificación todavía.
 
 6. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
+   La spec recién creada DEBE conservar exactamente un campo `**Estado**: Borrador`, incluso si
+   la plantilla resuelta por un preset indica otro valor. Registra la creación y su fecha en
+   `## Registro de estado` dentro de la spec. Al actualizar un borrador existente, conserva su
+   único campo de estado y el registro que ya exista.
 
 7. **Specification Quality Validation**: After writing the initial spec, validate it against quality criteria:
 
@@ -226,8 +235,8 @@ Given that feature description, do this:
            - Header separator must have at least 3 dashes: `|--------|`
            - Test that the table renders correctly in markdown preview
         5. Number questions sequentially (Q1, Q2, Q3 - max 3 total)
-        6. Present all questions together before waiting for responses
-        7. Wait for user to respond with their choices for all questions (e.g., "Q1: A, Q2: Custom - [details], Q3: B")
+        6. Presenta exactamente una pregunta cada vez, conforme al protocolo interactivo de la constitución.
+        7. Espera la respuesta a cada pregunta antes de presentar la siguiente.
         8. Update the spec by replacing each [NEEDS CLARIFICATION] marker with the user's selected or provided answer
         9. Re-run validation after all clarifications are resolved
 
@@ -238,9 +247,9 @@ Given that feature description, do this:
 **You MUST complete this section before reporting completion to the user.**
 
 Check if `.specify/extensions.yml` exists in the project root.
-- If it does not exist, or no hooks are registered under `hooks.after_specify`, skip to the Completion Report.
+- Si no existe o no hay hooks en `hooks.after_specify`, continúa con la aprobación de la revisión.
 - If it exists, read it and look for entries under the `hooks.after_specify` key.
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue to the Completion Report.
+- Si el YAML no se puede analizar o no es válido, omite los hooks y continúa con la aprobación de la revisión.
 - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
 - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
   - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
@@ -267,6 +276,29 @@ Check if `.specify/extensions.yml` exists in the project root.
     To execute: `/{command}`
     ```
 
+## Aprobación de la revisión de la spec
+
+Este control es obligatorio después de los hooks y antes de informar que la spec está lista
+para planificar. Se aplica también desde `speckit.clarify`, tras su propia revisión y sus hooks:
+
+1. Relee la spec y `checklists/requirements.md`. Exige exactamente un campo de estado
+   (`**Estado**` o el campo existente `**Status**`) con valor `Borrador`, sin marcadores de
+   aclaración pendientes, y una lista de calidad existente con al menos un elemento. Reevalúa
+   cada elemento contra la versión actual de la spec después de los hooks y exige que todos
+   pasen; actualiza sus marcas si corresponde. Si falta cualquier condición, conserva
+   `Borrador`, informa la causa y no solicites ni registres aprobación.
+2. Presenta al humano la ruta de la spec y el resultado de la revisión, y solicita una
+   aprobación explícita de esa versión de la spec con una pregunta Sí/No conforme al protocolo
+   interactivo de la constitución. Espera la respuesta; el silencio, la ausencia de preguntas de
+   clarificación y una instrucción genérica de continuar no constituyen aprobación.
+3. Solo si la respuesta aprueba explícitamente la spec, cambia automáticamente ese campo de
+   `Borrador` a `Aprobada` y añade a `## Registro de estado` una entrada con la fecha ISO, la
+   transición, la revisión de calidad satisfactoria y la aprobación explícita del humano en la
+   conversación. Guarda el campo y la entrada juntos en una sola escritura. Si la respuesta es negativa o no llega, conserva `Borrador` e informa el
+   bloqueo. No avances a planificación.
+4. Si el contenido revisado cambió antes de registrar la aprobación, detente sin usarla:
+   repite la revisión sobre la versión actual y solicita una nueva aprobación explícita.
+
 ## Completion Report
 
 Report completion to the user with:
@@ -274,6 +306,7 @@ Report completion to the user with:
 - `SPEC_FILE` — the spec file path
 - Checklist results summary
 - Readiness for the next phase (`/speckit.clarify` or `/speckit.plan`)
+- Estado, transición o causa del bloqueo y referencia al registro de estado.
 
 **NOTE:** Branch creation is handled by the `before_specify` hook (git extension). Spec directory and file creation are always handled by this core command.
 
